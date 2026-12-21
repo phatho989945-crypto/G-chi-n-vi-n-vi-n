@@ -27,18 +27,7 @@ AP = CFG.get("apify", {}) or {}
 REPORT_DAYS = sorted({int(d) for d in (CFG.get("report_days") or []) if 1 <= int(d) <= 7})
 
 
-def days_since_prev_report(today, days):
-    """Từ lần báo cáo trước đến hôm nay cách bao nhiêu ngày (để bài giữa hai lần không bị sót)."""
-    for k in range(1, 8):
-        if (today - k - 1) % 7 + 1 in days:
-            return k
-    return 7
-
-
-if MODE == "daily" and REPORT_DAYS:
-    LOOKBACK_DAYS = days_since_prev_report(NOW.isoweekday(), REPORT_DAYS)
-else:
-    LOOKBACK_DAYS = (AP.get("lookback_days") or {}).get(MODE, 1 if MODE == "daily" else 7)
+LOOKBACK_DAYS = (AP.get("lookback_days") or {}).get(MODE, 1 if MODE == "daily" else 7)
 CUTOFF = NOW - dt.timedelta(days=LOOKBACK_DAYS)
 PERIOD = "24 giờ qua" if LOOKBACK_DAYS == 1 else f"{LOOKBACK_DAYS} ngày qua"
 
