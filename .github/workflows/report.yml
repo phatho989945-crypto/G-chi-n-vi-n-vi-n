@@ -2,9 +2,8 @@ name: Market report
 
 on:
   schedule:
-    # Giờ chạy theo UTC. 01:00 UTC = 08:00 sáng giờ Việt Nam
-    - cron: "0 1 * * *"      # Báo cáo NGÀY: mỗi ngày 8h sáng
-    - cron: "0 2 * * 1"      # Báo cáo TUẦN: thứ Hai 9h sáng
+    # Giờ chạy theo UTC. 02:00 UTC = 09:00 sáng giờ Việt Nam
+    - cron: "0 2 * * *"      # Chạy lúc 9h sáng mỗi ngày; bot tự bỏ qua ngày không nằm trong report_days
   workflow_dispatch:          # cho phép bấm chạy thủ công để test
 
 jobs:
@@ -16,19 +15,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Chon che do
-        id: mode
-        run: |
-          if [ "${{ github.event.schedule }}" = "0 2 * * 1" ]; then
-            echo "mode=weekly" >> $GITHUB_OUTPUT
-          else
-            echo "mode=daily" >> $GITHUB_OUTPUT
-          fi
       - name: Chay bot
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python bot.py ${{ steps.mode.outputs.mode }}
+        run: python bot.py daily
