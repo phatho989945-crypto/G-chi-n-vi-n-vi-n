@@ -1,18 +1,18 @@
-industry: "F&B - trà sữa viên viên"
+industry: "F&B - gà chiên viên viên"
 geo: "VN"
 language: "vi"
 
 facebook_pages:
-  - name: "Ngô Gia"
+  - name: "Phúc Long"
     url: "https://www.facebook.com/hongtrangogiavietnam"
-  - name: "Tam Hảo"
+  - name: "Highlands"
     url: "https://www.facebook.com/hongtrasuatamhao"
-  - name: "Toco-Toco"
+  - name: "Katinat"
     url: "https://www.facebook.com/tocotocobubbletea"
-  - name: "Mixue"
+  - name: "Koi Thé"
     url: "https://www.facebook.com/Mixue.Vietnam"
-  - name: "Maycha"
-    url: "https://www.facebook.com/Mixue.Vietnam"
+  - name: "Phê La"
+    url: "https://www.facebook.com/Mixue.VietnamKoi"
 
 # Tài khoản TikTok của đối thủ (chỉ ghi tên, không cần dấu @). Chưa có thì để trống: []
 tiktok_profiles: [hongtrangogiavn,chehaotamhao,trasua.maycha,mixue.vietnam,tocotocobubbletea]
