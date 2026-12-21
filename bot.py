@@ -104,7 +104,12 @@ def apify_run(actor, payload):
 # ------------------------------------------------------------------ Facebook
 def collect_facebook(errors):
     rows = []
-    pages = [p for p in CFG.get("facebook_pages", []) or [] if p.get("url")]
+    pages = []
+    for p in CFG.get("facebook_pages", []) or []:
+        if str(p.get("url", "")).startswith("http"):
+            pages.append(p)
+        else:
+            errors.append(f"Facebook - {p.get('name', '?')}: chưa điền link trang trong config.yaml")
     actor = AP.get("facebook_actor", "apify/facebook-posts-scraper")
     limit = AP.get("facebook_posts_per_page", 5)
     for p in pages:
