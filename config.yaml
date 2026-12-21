@@ -19,6 +19,8 @@ facebook_pages:
 # Tài khoản TikTok của đối thủ (chỉ ghi tên, không cần dấu @). Chưa có thì để trống: []
 tiktok_profiles: [kfc.vietnam,jollibee_vietnam,lotteriavietnam,chickenplusvietnam,fivestarvietnam]
 
+report_days: [1, 3, 5]
+
 apify:
   facebook_posts_per_page: 5        # số bài mới nhất lấy mỗi trang
   tiktok_videos_per_profile: 5      # số video mới nhất lấy mỗi tài khoản
