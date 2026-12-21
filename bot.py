@@ -22,8 +22,25 @@ with open("config.yaml", encoding="utf-8") as f:
     CFG = yaml.safe_load(f) or {}
 
 AP = CFG.get("apify", {}) or {}
-LOOKBACK_DAYS = (AP.get("lookback_days") or {}).get(MODE, 1 if MODE == "daily" else 7)
+
+# Ngày chạy báo cáo ngày, ví dụ [1, 3, 5] = Thứ Hai, Tư, Sáu (1 = Thứ Hai ... 7 = Chủ nhật). Bỏ trống = chạy mỗi ngày.
+REPORT_DAYS = sorted({int(d) for d in (CFG.get("report_days") or []) if 1 <= int(d) <= 7})
+
+
+def days_since_prev_report(today, days):
+    """Từ lần báo cáo trước đến hôm nay cách bao nhiêu ngày (để bài giữa hai lần không bị sót)."""
+    for k in range(1, 8):
+        if (today - k - 1) % 7 + 1 in days:
+            return k
+    return 7
+
+
+if MODE == "daily" and REPORT_DAYS:
+    LOOKBACK_DAYS = days_since_prev_report(NOW.isoweekday(), REPORT_DAYS)
+else:
+    LOOKBACK_DAYS = (AP.get("lookback_days") or {}).get(MODE, 1 if MODE == "daily" else 7)
 CUTOFF = NOW - dt.timedelta(days=LOOKBACK_DAYS)
+PERIOD = "24 giờ qua" if LOOKBACK_DAYS == 1 else f"{LOOKBACK_DAYS} ngày qua"
 
 
 # ------------------------------------------------------------------ tiện ích
@@ -168,7 +185,7 @@ def _day(d):
 
 
 def build_text(fb, tt, errors):
-    period = "24 giờ qua" if MODE == "daily" else "7 ngày qua"
+    period = PERIOD
     parts = []
 
     new_fb = sorted([r for r in fb if r["moi"]], key=lambda r: r["ngay"] or NOW, reverse=True)
@@ -234,7 +251,7 @@ def build_excel(fb, tt, path):
     ws = wb.create_sheet("Tổng quan")
     ws.append([f"Báo cáo {'ngày' if MODE == 'daily' else 'tuần'} - tạo lúc {NOW:%d/%m/%Y %H:%M}"])
     ws["A1"].font = Font(bold=True, size=13)
-    ws.append([f"Chỉ gồm bài đăng trong {'24 giờ' if MODE == 'daily' else '7 ngày'} qua."])
+    ws.append([f"Chỉ gồm bài đăng trong {PERIOD}."])
     ws.append([])
     ws.append(["Nguồn", "Đối thủ / Tài khoản", "Số bài mới", "Tổng like", "Tổng bình luận"])
     for c in ws[4]:
@@ -341,26 +358,32 @@ def send_file(path, caption):
 
 # ------------------------------------------------------------------ Chạy
 if __name__ == "__main__":
-    title = "BÁO CÁO NGÀY" if MODE == "daily" else "BÁO CÁO TUẦN"
-    head = f"📊 {title} {NOW:%d/%m/%Y} - {CFG.get('industry', '')}\n\n"
+    manual = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"  # bấm Run workflow thì luôn chạy
+    if MODE == "daily" and REPORT_DAYS and NOW.isoweekday() not in REPORT_DAYS and not manual:
+        print(f"Hôm nay (thứ {NOW.isoweekday() + 1 if NOW.isoweekday() < 7 else 'CN'}) không nằm trong report_days, bỏ qua.")
+        sys.exit(0)
+
+    label = "tuần" if MODE == "weekly" else "ngày"
 
     if not os.getenv("APIFY_TOKEN"):
-        send_text(head + "Thiếu secret APIFY_TOKEN nên chưa lấy được bài đăng Facebook/TikTok.")
+        send_text(f"⚠️ Báo cáo {label} {NOW:%d/%m/%Y}: thiếu secret APIFY_TOKEN nên chưa lấy được dữ liệu.")
         sys.exit(1)
 
     errors = []
     # Chỉ giữ bài mới trong kỳ báo cáo (bot vẫn phải lấy vài bài gần nhất về để biết bài nào mới)
     fb = [r for r in collect_facebook(errors) if r["moi"]]
     tt = [r for r in collect_tiktok(errors) if r["moi"]]
-    text = build_text(fb, tt, errors)
 
-    summary = summarize(text)
-    send_text(head + (summary + "\n\n---\nDữ liệu:\n" + text if summary else text))
-
+    # Chỉ gửi file Excel. Tin nhắn chỉ xuất hiện khi không có bài mới hoặc có nguồn bị lỗi.
     if fb or tt:
         path = f"bao-cao-doi-thu-{NOW:%Y-%m-%d}.xlsx"
         build_excel(fb, tt, path)
-        send_file(path, f"📎 File Excel {NOW:%d/%m/%Y}: {len(fb)} bài Facebook mới, {len(tt)} video TikTok mới")
+        caption = f"📎 Báo cáo {label} {NOW:%d/%m/%Y} ({PERIOD}): {len(fb)} bài Facebook, {len(tt)} video TikTok"
+        if errors:
+            caption += f"\n⚠️ {len(errors)} nguồn lỗi, xem tin nhắn kế tiếp"
+        send_file(path, caption)
     else:
-        send_text("Hôm nay đối thủ không có bài mới nên không có file Excel.")
+        send_text(f"Báo cáo {label} {NOW:%d/%m/%Y}: đối thủ không có bài mới ({PERIOD}).")
+    if errors:
+        send_text("⚠️ LƯU Ý:\n" + "\n".join("- " + e for e in errors))
     print("Đã gửi.")
