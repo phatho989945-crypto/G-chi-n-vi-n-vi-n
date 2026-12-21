@@ -3,19 +3,21 @@ geo: "VN"
 language: "vi"
 
 facebook_pages:
-  - name: "Phúc Long"
-    url: "https://www.facebook.com/hongtrangogiavietnam"
-  - name: "Highlands"
-    url: "https://www.facebook.com/hongtrasuatamhao"
-  - name: "Katinat"
-    url: "https://www.facebook.com/tocotocobubbletea"
-  - name: "Koi Thé"
-    url: "https://www.facebook.com/Mixue.Vietnam"
-  - name: "Phê La"
-    url: "https://www.facebook.com/Mixue.VietnamKoi"
+  - name: "Five Star"
+    url: "https://www.facebook.com/FiveStarVietnam"
+  - name: "KFC"
+    url: "https://www.facebook.com/KFCVietnam"
+  - name: "Lotteria"
+    url: "https://www.facebook.com/ilovelotteria"
+  - name: "Jollibee"
+    url: "https://www.facebook.com/JollibeeVietnam"
+  - name: "Chickenplus"
+    url: "https://www.facebook.com/CHICKENPLUS.COM.VN"
+  - name: "Gà rán ba cô gái"
+    url: "https://www.facebook.com/gagionsot.bacogai"
 
 # Tài khoản TikTok của đối thủ (chỉ ghi tên, không cần dấu @). Chưa có thì để trống: []
-tiktok_profiles: [hongtrangogiavn,chehaotamhao,trasua.maycha,mixue.vietnam,tocotocobubbletea]
+tiktok_profiles: [kfc.vietnam,jollibee_vietnam,lotteriavietnam,chickenplusvietnam,fivestarvietnam]
 
 apify:
   facebook_posts_per_page: 5        # số bài mới nhất lấy mỗi trang
